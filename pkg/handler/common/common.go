@@ -68,7 +68,12 @@ func projectSelector(organizationID, projectID string) (labels.Selector, error) 
 		return labels.Nothing(), err
 	}
 
-	return labels.NewSelector().Add(*organizationIDRequirement, *projectIDRequirement), nil
+	kindRequirement, err := labels.NewRequirement(constants.KindLabel, selection.Equals, []string{constants.KindLabelValueProject})
+	if err != nil {
+		return nil, err
+	}
+
+	return labels.NewSelector().Add(*organizationIDRequirement, *projectIDRequirement, *kindRequirement), nil
 }
 
 func (c *Client) ProjectNamespace(ctx context.Context, organizationID, projectID string) (*corev1.Namespace, error) {
